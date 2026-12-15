@@ -353,6 +353,7 @@ form.addEventListener("submit",e=>{
 
 /* ---------- códigos ---------- */
 function classify(raw,fmt){
+  const _u=String(raw).trim().match(/^https?:\/\/qs\.asus\.com\/([A-Za-z0-9]+)/i); if(_u) raw=_u[1]; const _l=String(raw).trim().match(/^1S([A-Z0-9]{10})([A-Z0-9]{8})$/); if(_l) raw=_l[2];
   const out=[];const v=String(raw).trim().replace(/^(IMEI\s?\d?|S\/?N|SN|SERIAL)[\s:]*/i,"").trim();
   const imeis=(String(raw).match(/\d{15,17}/g)||[]).map(x=>x.slice(0,15)).filter(luhnOk);
   if(/^\d{15}$/.test(v)&&luhnOk(v))out.push({valor:v,formato:fmt,papel:"imei"});
