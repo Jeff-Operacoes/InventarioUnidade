@@ -133,9 +133,9 @@ details.nc summary{cursor:pointer;color:var(--muted);font-weight:500}
       <h2>Novo inventário</h2>
       <p class="lead">Escaneie o código de barras de cada equipamento da unidade. No fim, gere o relatório e envie para a Gerência de Operações.</p>
       <div class="grid">
-        <label class="req">Unidade<select id="sUnidade"><option value="">Selecione</option></select></label>
-        <label class="req">Seu nome<input id="sAnalista" autocomplete="name" placeholder="Nome e sobrenome"></label>
-        <label class="req">Data do inventário<input id="sData" type="date"></label>
+        <label><span class="req">Unidade</span><select id="sUnidade"><option value="">Selecione</option></select></label>
+        <label><span class="req">Seu nome</span><input id="sAnalista" autocomplete="name" placeholder="Nome e sobrenome"></label>
+        <label><span class="req">Data do inventário</span><input id="sData" type="date"></label>
       </div>
       <div class="status err" id="sMsg" role="alert"></div>
       <div class="row" style="margin-top:14px">
@@ -210,7 +210,7 @@ details.nc summary{cursor:pointer;color:var(--muted);font-weight:500}
       </fieldset>
       <fieldset><legend>Responsável</legend>
         <div class="grid">
-          <label class="req">Nome do responsável<input name="responsavel" list="dlResp" autocomplete="off" placeholder="Quem usa o equipamento"></label>
+          <label><span class="req">Nome do responsável</span><input name="responsavel" list="dlResp" autocomplete="off" placeholder="Quem usa o equipamento"></label>
           <label>Setor<input name="setor" list="dlSetor" autocomplete="off"></label>
           <label class="wide">Observações<textarea name="obs" placeholder="Ex.: com carregador e capa; tela trincada"></textarea></label>
         </div>
