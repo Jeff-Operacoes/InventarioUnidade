@@ -131,7 +131,7 @@ details.nc summary{cursor:pointer;color:var(--muted);font-weight:500}
   <section id="viewSetup">
     <div class="card">
       <h2>Novo inventário</h2>
-      <p class="lead">Escaneie o código de barras de cada equipamento da unidade. No fim, gere o relatório e envie para a Gerência de Operações.</p>
+      <p class="lead">Para cada equipamento: tire a foto da etiqueta e informe quem usa. Marca, modelo, IMEI, série e especificações são lidos da foto. No fim, gere o relatório e envie para a Gerência de Operações.</p>
       <div class="grid">
         <label><span class="req">Unidade</span><select id="sUnidade"><option value="">Selecione</option></select></label>
         <label><span class="req">Seu nome</span><input id="sAnalista" autocomplete="name" placeholder="Nome e sobrenome"></label>
@@ -167,7 +167,7 @@ details.nc summary{cursor:pointer;color:var(--muted);font-weight:500}
 </main>
 
 <div class="dock hidden" id="dock"><div class="wrap">
-  <button class="btn primary" id="btnScan" type="button">Escanear item</button>
+  <button class="btn primary" id="btnScan" type="button">Fotografar item</button>
   <button class="btn amber" id="btnReport" type="button">Gerar relatório</button>
 </div></div>
 
@@ -179,16 +179,24 @@ details.nc summary{cursor:pointer;color:var(--muted);font-weight:500}
       <section class="scan">
         <div class="cam hidden" id="cam"><video id="video" playsinline muted></video><div class="aim"></div><div class="msg" id="camMsg">Aponte para um código de barras</div></div>
         <div class="row">
-          <button class="btn primary" type="button" id="btnCam">Abrir câmera</button>
-          <label class="btn" style="flex-direction:row;color:var(--ink);font-size:15px;font-weight:600">Tirar foto da etiqueta<input type="file" id="photoIn" accept="image/*" capture="environment" class="hidden"></label>
+          <label class="btn primary" style="flex-direction:row;font-size:15px;font-weight:600"><span id="photoLbl">Fotografar etiqueta</span><input type="file" id="photoIn" accept="image/*" capture="environment" class="hidden"></label>
+          <button class="btn" type="button" id="btnCam">Ler código pela câmera</button>
         </div>
-        <div class="status" id="scanMsg" role="status">Escaneie um código por vez: IMEI 1, IMEI 2, número de série. Cada leitura entra na lista.</div>
+        <div class="status" id="scanMsg" role="status"></div>
         <div class="codes" id="codes"></div>
         <div class="thumbs" id="thumbs"></div>
-        <details class="nc" id="ncBox"><summary>O equipamento não tem código de barras legível?</summary>
-          <div class="grid" style="margin-top:8px"><label class="wide">Motivo<input id="ncWhy" placeholder="Ex.: monitor antigo sem etiqueta; etiqueta rasgada"></label></div>
-        </details>
       </section>
+
+      <fieldset><legend>Quem usa o equipamento</legend>
+        <div class="grid">
+          <label><span class="req">Nome do responsável</span><input name="responsavel" list="dlResp" autocomplete="off" placeholder="Nome e sobrenome"></label>
+          <label>Setor<input name="setor" list="dlSetor" autocomplete="off"></label>
+          <label class="wide">Observações<textarea name="obs" placeholder="Ex.: com carregador e capa; tela trincada; equipamento sem etiqueta"></textarea></label>
+        </div>
+      </fieldset>
+
+      <details class="nc" id="moreBox"><summary>Conferir ou corrigir dados do equipamento (opcional)</summary>
+      <div style="margin-top:12px">
 
       <fieldset><legend>Equipamento</legend>
         <div class="chips" id="tipoChips" role="group" aria-label="Tipo"></div>
@@ -206,15 +214,9 @@ details.nc summary{cursor:pointer;color:var(--muted);font-weight:500}
           <label>IMEI 2<input name="imei2" class="mono" inputmode="numeric" autocomplete="off"></label>
           <label>EAN do produto<input name="ean" class="mono" inputmode="numeric" autocomplete="off"></label>
         </div>
-        <p class="status" style="color:var(--muted);font-size:13px">Preenchidos pela leitura. Só digite se o código não puder ser lido.</p>
+        <p class="status" style="color:var(--muted);font-size:13px">Não precisa preencher: os dados são lidos da foto. Use só para corrigir.</p>
       </fieldset>
-      <fieldset><legend>Responsável</legend>
-        <div class="grid">
-          <label><span class="req">Nome do responsável</span><input name="responsavel" list="dlResp" autocomplete="off" placeholder="Quem usa o equipamento"></label>
-          <label>Setor<input name="setor" list="dlSetor" autocomplete="off"></label>
-          <label class="wide">Observações<textarea name="obs" placeholder="Ex.: com carregador e capa; tela trincada"></textarea></label>
-        </div>
-      </fieldset>
+      </div></details>
       <div class="status err" id="fMsg" role="alert"></div>
     </div>
     <div class="df">
@@ -326,10 +328,10 @@ TIPOS.forEach(t=>{const b=document.createElement("button");b.type="button";b.cla
 $("#tipoChips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;setTipo(b.dataset.t)});
 function setTipo(t){cur.tipo=t;$("#tipoChips").querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.t===t)));document.querySelector(".tel").classList.toggle("hidden",t!=="Celular"&&t!=="Tablet")}
 function blank(){return {id:uid(),tipo:"",marca:"",modelo:"",estado:"Usado – bom",linha:"",serie:"",imei1:"",imei2:"",ean:"",responsavel:"",setor:"",obs:"",codigos:[],fotos:[],semCodigo:false,motivoSemCodigo:"",registradoEm:""}}
-function fill(){["marca","modelo","estado","linha","serie","imei1","imei2","ean","responsavel","setor","obs"].forEach(k=>form.elements[k].value=cur[k]||"");setTipo(cur.tipo);$("#ncWhy").value=cur.motivoSemCodigo||"";$("#ncBox").open=!!cur.semCodigo;renderCodes();renderThumbs();$("#fMsg").textContent=""}
-function openNew(){cur=blank();$("#dTitle").textContent="Novo item";$("#btnDel").classList.add("hidden");fill();$("#scanMsg").className="status";$("#scanMsg").textContent="Escaneie um código por vez: IMEI 1, IMEI 2, número de série. Cada leitura entra na lista.";dlg.showModal();startCam()}
-function openItem(id){const i=draft.itens.find(x=>x.id===id);if(!i)return;cur=JSON.parse(JSON.stringify(i));$("#dTitle").textContent=desc(i);$("#btnDel").classList.remove("hidden");fill();$("#scanMsg").textContent="Escaneie de novo se faltar algum código.";dlg.showModal()}
-$("#btnScan").onclick=openNew;
+function fill(){["marca","modelo","estado","linha","serie","imei1","imei2","ean","responsavel","setor","obs"].forEach(k=>form.elements[k].value=cur[k]||"");setTipo(cur.tipo);$("#moreBox").open=false;renderCodes();renderThumbs();$("#fMsg").textContent=""}
+function openNew(){cur=blank();$("#dTitle").textContent="Novo item";$("#btnDel").classList.add("hidden");fill();$("#scanMsg").className="status";$("#scanMsg").textContent="Fotografe a etiqueta de perto, com luz e sem reflexo. Pode tirar até 3 fotos (por exemplo, a da caixa e a do aparelho).";dlg.showModal()}
+function openItem(id){const i=draft.itens.find(x=>x.id===id);if(!i)return;cur=JSON.parse(JSON.stringify(i));$("#dTitle").textContent=desc(i);$("#btnDel").classList.remove("hidden");fill();$("#scanMsg").className="status";$("#scanMsg").textContent="Tire outra foto se a etiqueta não ficou legível.";dlg.showModal()}
+$("#btnScan").onclick=()=>{openNew();$("#photoIn").click()};
 function closeDlg(){stopCam();dlg.close()}
 $("#dClose").onclick=$("#btnCancel").onclick=closeDlg;
 dlg.addEventListener("close",stopCam);
@@ -338,11 +340,9 @@ form.addEventListener("submit",e=>{
   e.preventDefault();const m=$("#fMsg");
   ["marca","modelo","estado","linha","serie","responsavel","setor","obs"].forEach(k=>cur[k]=form.elements[k].value.trim());
   ["imei1","imei2","ean"].forEach(k=>cur[k]=form.elements[k].value.replace(/\D/g,""));
-  cur.motivoSemCodigo=$("#ncWhy").value.trim();cur.semCodigo=!cur.codigos.length;
-  if(!cur.tipo){m.textContent="Escolha o tipo do equipamento.";return}
-  if(!cur.marca&&!cur.modelo){m.textContent="Informe a marca ou o modelo.";return}
-  if(!cur.responsavel){m.textContent="Informe o nome do responsável pelo equipamento.";form.elements.responsavel.focus();return}
-  if(!cur.codigos.length&&cur.motivoSemCodigo.length<5){m.textContent="Escaneie o código de barras. Se não houver código legível, abra “O equipamento não tem código de barras legível?” e escreva o motivo.";$("#ncBox").open=true;return}
+  cur.semCodigo=!cur.codigos.length;
+  if(!cur.fotos.length){m.textContent="Tire a foto da etiqueta do equipamento. Se ele não tiver etiqueta, fotografe o próprio equipamento.";return}
+  if(!cur.responsavel){m.textContent="Informe o nome de quem usa o equipamento.";form.elements.responsavel.focus();return}
   for(const k of ["imei1","imei2"]) if(cur[k]&&!luhnOk(cur[k])){m.textContent=`O ${k==="imei1"?"IMEI 1":"IMEI 2"} não é válido. Escaneie de novo ou confira os 15 dígitos.`;return}
   const dup=draft.itens.find(x=>x.id!==cur.id&&((cur.serie&&serieKey(x.serie)===serieKey(cur.serie))||[cur.imei1,cur.imei2].filter(Boolean).some(v=>v===x.imei1||v===x.imei2)));
   if(dup){m.textContent=`Este equipamento já foi escaneado neste inventário (${desc(dup)}, responsável ${dup.responsavel}).`;return}
@@ -382,7 +382,7 @@ function applyCodes(){
 function renderCodes(){
   const box=$("#codes");
   box.innerHTML=cur.codigos.map((c,i)=>`<div class="code"><select data-i="${i}" aria-label="Tipo do código">${Object.entries(ROLE).map(([k,l])=>`<option value="${k}" ${c.papel===k?"selected":""}>${l}</option>`).join("")}</select><b>${esc(c.valor)}</b><button type="button" data-rm="${i}" aria-label="Remover código">×</button></div>`).join("");
-  if(cur.codigos.length){$("#scanMsg").className="status ok";$("#scanMsg").textContent=`${cur.codigos.length} código(s) lido(s). Continue escaneando ou feche a câmera e confira os dados.`}
+  if(cur.codigos.length){$("#scanMsg").className="status ok";$("#scanMsg").textContent=`${cur.codigos.length} código(s) de barras lido(s).`}
 }
 $("#codes").addEventListener("change",e=>{const s=e.target.closest("select[data-i]");if(!s)return;const c=cur.codigos[+s.dataset.i];const old=c.papel;c.papel=s.value;
   if(old==="serie"&&form.elements.serie.value===c.valor)form.elements.serie.value="";
@@ -418,7 +418,7 @@ async function startCam(){
     $("#scanMsg").textContent=e&&e.name==="NotAllowedError"?"A câmera foi bloqueada. Libere o acesso à câmera nas configurações do navegador ou use “Tirar foto da etiqueta”.":e&&e.message==="lib"?"Sem internet para carregar o leitor. Conecte-se e abra o app de novo.":"Não foi possível abrir a câmera. Use “Tirar foto da etiqueta”.";
   }
 }
-function stopCam(){if(scanning){scanning.stop();scanning=null}$("#cam").classList.add("hidden");$("#btnCam").textContent="Abrir câmera"}
+function stopCam(){if(scanning){scanning.stop();scanning=null}$("#cam").classList.add("hidden");$("#btnCam").textContent="Ler código pela câmera"}
 $("#btnCam").onclick=()=>scanning?stopCam():startCam();
 
 /* ---------- foto da etiqueta ---------- */
@@ -445,13 +445,14 @@ $("#photoIn").addEventListener("change",async e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;stopCam();
   const st=$("#scanMsg");st.className="status";st.textContent="Lendo os códigos de barras da foto…";
   try{
-    if(cur.fotos.length<3){const {data}=await compress(f,1000,0.72);cur.fotos.push(data);renderThumbs()}
+    if(cur.fotos.length<3){const {data}=await compress(f,1400,0.8);cur.fotos.push(data);renderThumbs()}
     const codes=await decodePhoto(f);let n=0;codes.forEach(([t,fm])=>n+=addCodes(t,fm));
-    if(!codes.length){st.className="status err";st.textContent="Nenhum código de barras lido nesta foto. Tire outra mais perto, com luz e sem reflexo, ou use a câmera ao vivo."}
-    else if(!n){st.className="status ok";st.textContent="Os códigos desta foto já estavam na lista."}
+    st.className="status ok";
+    st.textContent=codes.length?`Foto salva. ${cur.codigos.length} código(s) de barras lido(s). Agora informe quem usa o equipamento.`:"Foto salva. Os dados do equipamento serão lidos da foto. Agora informe quem usa o equipamento. Se a etiqueta saiu borrada, tire outra foto.";
+    if(!form.elements.responsavel.value)setTimeout(()=>form.elements.responsavel.focus(),50);
   }catch(err){st.className="status err";st.textContent="Não foi possível ler a foto. Tente de novo."}
 });
-function renderThumbs(){const t=$("#thumbs");t.innerHTML=cur.fotos.map((s,i)=>`<figure><img src="${s}" alt="Foto ${i+1}"><button type="button" data-rf="${i}" aria-label="Remover foto">×</button></figure>`).join("")}
+function renderThumbs(){const t=$("#thumbs");t.innerHTML=cur.fotos.map((s,i)=>`<figure><img src="${s}" alt="Foto ${i+1}"><button type="button" data-rf="${i}" aria-label="Remover foto">×</button></figure>`).join("");$("#photoLbl").textContent=cur.fotos.length?"Tirar outra foto":"Fotografar etiqueta";$("#photoLbl").parentElement.classList.toggle("hidden",cur.fotos.length>=3)}
 $("#thumbs").addEventListener("click",e=>{const b=e.target.closest("[data-rf]");if(!b)return;cur.fotos.splice(+b.dataset.rf,1);renderThumbs()});
 
 /* ---------- relatório ---------- */
@@ -466,7 +467,7 @@ function reportHTML(){
 <tr><th>Responsável</th><td><b>${E(i.responsavel)}</b>${i.setor?" · "+E(i.setor):""}</td></tr>
 <tr><th>Estado</th><td>${E(i.estado)}</td></tr>
 ${i.serie?`<tr><th>Nº de série</th><td class="m">${E(i.serie)}</td></tr>`:""}${i.imei1?`<tr><th>IMEI 1</th><td class="m">${E(i.imei1)}</td></tr>`:""}${i.imei2?`<tr><th>IMEI 2</th><td class="m">${E(i.imei2)}</td></tr>`:""}${i.ean?`<tr><th>EAN</th><td class="m">${E(i.ean)}</td></tr>`:""}${i.linha?`<tr><th>Linha</th><td>${E(i.linha)}</td></tr>`:""}
-<tr><th>Identificação</th><td>${i.codigos.length?`${i.codigos.length} código(s) de barras lido(s)`:`<b style="color:#B4432E">Sem código de barras</b>: ${E(i.motivoSemCodigo)}`}</td></tr>
+${!i.marca&&!i.modelo?`<tr><th>Dados do equipamento</th><td>Ler da foto da etiqueta</td></tr>`:""}<tr><th>Códigos de barras</th><td>${i.codigos.length?`${i.codigos.length} código(s) lido(s) no aparelho`:`Nenhum lido no aparelho`}</td></tr>
 ${i.obs?`<tr><th>Observações</th><td>${E(i.obs)}</td></tr>`:""}</table>${data.itens[n].fotos.length?`<div class="pics">${data.itens[n].fotos.map(id=>`<img id="${id}" src="${fotos[id]}" alt="">`).join("")}</div>`:""}</div>`).join("");
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Relatório de inventário · ${E(D.unidade)} · ${fmtD(D.data)}</title><style>body{font-family:Poppins,Segoe UI,Arial,sans-serif;color:#17231F;max-width:900px;margin:0 auto;padding:24px}header{border-bottom:4px solid #EFA937;padding-bottom:12px;margin-bottom:16px}h1{color:#004D37;font-size:22px;margin:0}header p{margin:4px 0 0;color:#5F6E68;font-size:13px}.k{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.k div{background:#EEF6F2;border-radius:8px;padding:8px 12px;font-size:12px;color:#5F6E68}.k b{display:block;font-size:18px;color:#004D37}.t{font-size:13px;color:#5F6E68;margin:4px 0 12px}.it{border:1px solid #DCE6E1;border-left:5px solid #007855;border-radius:8px;padding:12px 14px;margin:12px 0;break-inside:avoid}.it.sc{border-left-color:#EFA937}.it h3{margin:0 0 8px;font-size:15px}table{border-collapse:collapse;width:100%;font-size:13px}th{text-align:left;color:#004D37;width:170px;padding:4px 8px 4px 0;vertical-align:top}td{padding:4px 0;word-break:break-word}td.m{font-family:ui-monospace,Menlo,Consolas,monospace}.pics{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.pics img{width:200px;height:150px;object-fit:cover;border-radius:6px;border:1px solid #DCE6E1}footer{margin-top:20px;font-size:11px;color:#5F6E68;text-align:center}@media(max-width:600px){body{padding:14px}th{width:36%}.pics img{width:46%;height:120px}}</style></head><body>
 <header><h1>Relatório de inventário patrimonial</h1><p>${E(D.unidade)} · ${fmtD(D.data)} · Analista: ${E(D.analista)}</p></header>
